@@ -12,6 +12,7 @@ export default function Header() {
         {autenticado ? (
           <div className="header-usuario">
             <span className="header-usuario-nome">Olá, {usuario?.username}</span>
+            <Link className="header-link" to="/trocar-senha">Trocar senha</Link>
             <button className="header-botao-sair" onClick={logout} type="button">Sair</button>
           </div>
         ) : (

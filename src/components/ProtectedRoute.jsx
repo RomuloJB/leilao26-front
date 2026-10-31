@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 // Uso:
@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 //   <ProtectedRoute perfilExigido={["VENDEDOR", "ADMIN"]}>...</ProtectedRoute> -> qualquer um dos dois
 export default function ProtectedRoute({ children, perfilExigido }) {
   const { autenticado, carregando, temPerfil } = useAuth();
+  const location = useLocation();
 
   if (carregando) {
     // Evita redirecionar pro login antes de terminar de checar o localStorage
@@ -14,7 +15,8 @@ export default function ProtectedRoute({ children, perfilExigido }) {
   }
 
   if (!autenticado) {
-    return <Navigate to="/login" replace />;
+    // guarda a página pedida pro Login voltar pra ela depois de entrar
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   if (perfilExigido) {

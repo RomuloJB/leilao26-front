@@ -10,6 +10,7 @@ import NovoLeilao from "./components/leilao/NovoLeilao";
 import LeilaoDetalhes from './pages/leiloes/LeilaoDetalhes.jsx';
 import RecuperarSenha from './pages/senha/RecuperarSenha';
 import AlterarSenha from './pages/senha/AlterarSenha';
+import TrocarSenha from './pages/senha/TrocarSenha';
 import AdminCategorias from './pages/admin/AdminCategorias.jsx';
 
 export default function App() {
@@ -17,22 +18,24 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Home: pública, mas o card de "Gado" leva a uma rota protegida */}
           <Route path="/" element={<Home />} />
 
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
 
+          {/* Visualizar leilões é público; dar lance exige login (botão some e o back-end também barra) */}
+          <Route path="/leiloes/gado" element={<Leiloes />} />
+          <Route path="/leiloes/categoria/:categoriaId" element={<Leiloes />} />
+          <Route path="/leiloes/:id" element={<LeilaoDetalhes />} />
+
           {/* Rotas protegidas: só acessíveis após login */}
-          <Route path="/leiloes/gado" element={<ProtectedRoute> <Leiloes/> </ProtectedRoute>}/>
           {/* Criar/editar leilão: só VENDEDOR ou ADMIN (a checagem de "é o dono" fica dentro do NovoLeilao) */}
           <Route path="/leiloes/novo" element={<ProtectedRoute perfilExigido={["VENDEDOR", "ADMIN"]}><NovoLeilao /></ProtectedRoute>} />
           <Route path="/leiloes/:id/editar" element={<ProtectedRoute perfilExigido={["VENDEDOR", "ADMIN"]}><NovoLeilao /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute> {/* <Admin /> */} <div>Área administrativa</div> </ProtectedRoute>}/>
-          <Route path="/leiloes/:id" element={<ProtectedRoute> <LeilaoDetalhes/> </ProtectedRoute>}/>
           <Route path="/recuperar-senha" element={<RecuperarSenha />} />
           <Route path="/alterar-senha" element={<AlterarSenha />} />
-          <Route path="/leiloes/categoria/:categoriaId" element={<ProtectedRoute><Leiloes/></ProtectedRoute>}/>
+          <Route path="/trocar-senha" element={<ProtectedRoute><TrocarSenha /></ProtectedRoute>} />
           <Route path="/admin/categorias" element={<ProtectedRoute perfilExigido="ADMIN"><AdminCategorias/></ProtectedRoute>}/>
         </Routes>
       </AuthProvider>

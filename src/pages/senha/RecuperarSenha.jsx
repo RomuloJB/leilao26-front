@@ -21,10 +21,10 @@ export default function RecuperarSenha() {
     } catch (err) {
       const status = err.response?.status;
       const mensagem = err.response?.data?.message;
-      if (status === 400) {
+      if (status === 400 || status === 503) {
         setErro(mensagem || 'Verifique os dados informados e tente novamente.');
       } else {
-        setErro('Não foi possível alterar a senha. Verifique os dados e tente novamente.');
+        setErro('Não foi possível enviar o código. Tente novamente.');
       }
     } finally {
       setCarregando(false);

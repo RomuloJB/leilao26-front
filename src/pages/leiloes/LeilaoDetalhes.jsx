@@ -8,6 +8,7 @@ import { API_BASE_URL } from "../../api/axiosInstance";
 import { formatarData, formatarValor } from "../../utils/format";
 import Lance from "../../components/lance/Lance";
 import ListaLances from "../../components/lance/ListaLances";
+import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
 
 export default function LeilaoDetalhes() {
     const { id } = useParams();
@@ -18,7 +19,7 @@ export default function LeilaoDetalhes() {
     const [erro, setErro] = useState("");
     const [versaoLances, setVersaoLances] = useState(0);
 
-    const { podeGerenciarLeilao, podeExcluirLeilao, podeDarLance } = useAuth();
+    const { podeGerenciarLeilao, podeExcluirLeilao, podeDarLance, precisaEntrarParaDarLance } = useAuth();
     const podeEditar = podeGerenciarLeilao(leilao);
     const podeExcluir = podeExcluirLeilao(leilao);
 
@@ -152,6 +153,12 @@ export default function LeilaoDetalhes() {
                     {podeDarLance(leilao) && (
                         <div className="leilao-acoes">
                             <Lance leilao={leilao} onLanceRegistrado={handleLanceRegistrado} />
+                        </div>
+                    )}
+
+                    {precisaEntrarParaDarLance(leilao) && (
+                        <div className="leilao-acoes">
+                            <EntrarParaDarLance />
                         </div>
                     )}
 

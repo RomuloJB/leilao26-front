@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 
@@ -11,6 +11,7 @@ export default function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   async function handleSubmit(evento) {
     evento.preventDefault();
@@ -19,7 +20,8 @@ export default function Login() {
 
     try {
       await login(username, senha);
-      navigate('/');
+      // volta pra página de onde veio (ex.: o leilão em que ia dar lance)
+      navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
       const status = err.response?.status;
       if (status === 401 || status === 403) {

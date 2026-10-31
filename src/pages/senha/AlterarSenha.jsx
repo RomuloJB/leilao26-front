@@ -39,72 +39,75 @@ export default function AlterarSenha() {
     } finally {
       setCarregando(false);
     }
-
-    return (
-      <div className="login-page">
-        <form className="login-card" onSubmit={handleSubmit} noValidate>
-          <h1 className="login-title">Alterar senha</h1>
-          <p className="login-subtitle">Informe o código recebido e defina uma nova senha</p>
-
-          <label className="login-label" htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            className="login-input"
-            type="email"
-            value={email}
-            onChange={(evento) => setEmail(evento.target.value)}
-            autoComplete="email"
-            disabled={carregando}
-            required
-          />
-
-          <label className="login-label" htmlFor="codigo">Código</label>
-          <input
-            id="codigo"
-            className="login-input"
-            type="text"
-            value={codigo}
-            onChange={(evento) => setCodigo(evento.target.value)}
-            disabled={carregando}
-            required
-          />
-
-          <label className="login-label" htmlFor="novaSenha">Nova senha</label>
-          <input
-            id="novaSenha"
-            className="login-input"
-            type="password"
-            value={novaSenha}
-            onChange={(evento) => setNovaSenha(evento.target.value)}
-            autoComplete="new-password"
-            disabled={carregando}
-            required
-          />
-
-          <label className="login-label" htmlFor="confirmarSenha">Confirmar senha</label>
-          <input
-            id="confirmarSenha"
-            className="login-input"
-            type="password"
-            value={confirmarSenha}
-            onChange={(evento) => setConfirmarSenha(evento.target.value)}
-            autoComplete="new-password"
-            disabled={carregando}
-            required
-          />
-
-          {erro && <div className="login-erro" role="alert">{erro}</div>}
-
-          <div className="login-acoes">
-            <button type="button" className="login-botao-secundario" onClick={() => navigate('/login')} disabled={carregando}>
-              Cancelar
-            </button>
-            <button className="login-botao" type="submit" disabled={carregando}>
-              {carregando ? 'Alterando...' : 'Alterar senha'}
-            </button>
-          </div>
-        </form>
-      </div>
-    );
   }
+
+  return (
+    <div className="login-page">
+      <form className="login-card" onSubmit={handleSubmit} noValidate>
+        <h1 className="login-title">Alterar senha</h1>
+        <p className="login-subtitle">Informe o código recebido e defina uma nova senha</p>
+
+        <label className="login-label" htmlFor="email">E-mail</label>
+        <input
+          id="email"
+          className="login-input"
+          type="email"
+          value={email}
+          onChange={(evento) => setEmail(evento.target.value)}
+          autoComplete="email"
+          disabled={carregando}
+          required
+        />
+
+        <label className="login-label" htmlFor="codigo">Código</label>
+        <input
+          id="codigo"
+          className="login-input"
+          type="text"
+          inputMode="numeric"
+          maxLength={6}
+          value={codigo}
+          onChange={(evento) => setCodigo(evento.target.value)}
+          autoComplete="one-time-code"
+          disabled={carregando}
+          required
+        />
+
+        <label className="login-label" htmlFor="novaSenha">Nova senha</label>
+        <input
+          id="novaSenha"
+          className="login-input"
+          type="password"
+          value={novaSenha}
+          onChange={(evento) => setNovaSenha(evento.target.value)}
+          autoComplete="new-password"
+          disabled={carregando}
+          required
+        />
+
+        <label className="login-label" htmlFor="confirmarSenha">Confirmar senha</label>
+        <input
+          id="confirmarSenha"
+          className="login-input"
+          type="password"
+          value={confirmarSenha}
+          onChange={(evento) => setConfirmarSenha(evento.target.value)}
+          autoComplete="new-password"
+          disabled={carregando}
+          required
+        />
+
+        {erro && <div className="login-erro" role="alert">{erro}</div>}
+
+        <div className="login-acoes">
+          <button type="button" className="login-botao-secundario" onClick={() => navigate('/login')} disabled={carregando}>
+            Cancelar
+          </button>
+          <button className="login-botao" type="submit" disabled={carregando}>
+            {carregando ? 'Alterando...' : 'Alterar senha'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }

@@ -7,9 +7,10 @@ import { formatarData, formatarValor } from "../../utils/format";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Lance from "../../components/lance/Lance";
+import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
 
 export default function Leiloes() {
-    const { podeCriarLeilao, podeGerenciarLeilao, podeExcluirLeilao, podeDarLance } = useAuth();
+    const { podeCriarLeilao, podeGerenciarLeilao, podeExcluirLeilao, podeDarLance, precisaEntrarParaDarLance } = useAuth();
     const [leiloes, setLeiloes] = useState([]);
     const [busca, setBusca] = useState("");
     const [carregando, setCarregando] = useState(true);
@@ -296,6 +297,8 @@ export default function Leiloes() {
                                                         onLanceRegistrado={handleLanceRegistrado}
                                                     />
                                                 )}
+
+                                                {precisaEntrarParaDarLance(leilao) && <EntrarParaDarLance />}
                                             </div>
                                         </div>
                                     </article>

@@ -13,6 +13,10 @@ function tokenExpirado(token) {
   }
 }
 
+function leilaoAceitaLances(leilao) {
+  return leilao.status !== 'ENCERRADO' && leilao.status !== 'CANCELADO';
+}
+
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   // enquanto "carregando" é true, ainda não sabemos se existe uma sessão salva no localStorage. Usado pra não "piscar" a tela de login em reloads.
@@ -113,9 +117,15 @@ export function AuthProvider({ children }) {
   const podeDarLance = useCallback(
     (leilao) => {
       if (!usuario || !leilao || !isComprador) return false;
-      return leilao.status !== 'ENCERRADO' && leilao.status !== 'CANCELADO';
+      return leilaoAceitaLances(leilao);
     },
     [usuario, isComprador]
+  );
+
+  // Visitante não logado vendo um leilão aberto: mostra "Entre para dar lance" no lugar do botão.
+  const precisaEntrarParaDarLance = useCallback(
+    (leilao) => !usuario && !!leilao && leilaoAceitaLances(leilao),
+    [usuario]
   );
 
   const value = {
@@ -133,6 +143,7 @@ export function AuthProvider({ children }) {
     podeGerenciarLeilao,
     podeExcluirLeilao,
     podeDarLance,
+    precisaEntrarParaDarLance,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
