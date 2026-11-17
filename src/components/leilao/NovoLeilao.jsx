@@ -12,7 +12,7 @@ export default function NovoLeilao() {
     const { id } = useParams();
     const modoEdicao = Boolean(id);
     const navigate = useNavigate();
-    const { podeGerenciarLeilao } = useAuth();
+    const { podeGerenciarLeilao, recarregarPerfis } = useAuth();
 
     const [categorias, setCategorias] = useState([]);
     const [carregandoCategorias, setCarregandoCategorias] = useState(true);
@@ -157,6 +157,15 @@ export default function NovoLeilao() {
             } else {
                 const resultado = await leilaoService.criar(paraPayload());
                 leilaoId = resultado.data.id;
+
+                // Criar leilão troca o perfil de COMPRADOR para VENDEDOR no back-end;
+                // atualiza a sessão local pra refletir isso. Se falhar, o leilão já
+                // foi criado e o perfil se corrige no próximo login.
+                try {
+                    await recarregarPerfis();
+                } catch (error) {
+                    console.error("Erro ao atualizar perfil do usuário:", error);
+                }
             }
 
             if (novasImagens.length > 0) {

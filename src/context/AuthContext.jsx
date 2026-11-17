@@ -1,5 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { login as loginService, cadastrar as cadastrarService } from '../services/authService';
+import {
+  login as loginService,
+  cadastrar as cadastrarService,
+  buscarUsuarioLogado,
+} from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -68,6 +72,15 @@ export function AuthProvider({ children }) {
     salvarSessao(dados);
   }
 
+  // Busca os perfis atuais no back-end. Usado depois de criar um leilão,
+  // quando o perfil COMPRADOR passa a ser VENDEDOR. O token continua o mesmo.
+  async function recarregarPerfis() {
+    const dados = await buscarUsuarioLogado();
+    const usuarioLogado = { id: dados.id, username: dados.username, roles: dados.roles || [] };
+    localStorage.setItem('usuario', JSON.stringify(usuarioLogado));
+    setUsuario(usuarioLogado);
+  }
+
   function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
@@ -87,18 +100,22 @@ export function AuthProvider({ children }) {
   const isVendedor = temPerfil('VENDEDOR');
   const isComprador = temPerfil('COMPRADOR');
 
-  // Só vendedor ou admin podem criar leilões.
-  const podeCriarLeilao = isAdmin || isVendedor;
+  // COMPRADOR e VENDEDOR têm os mesmos direitos: os dois compram e vendem.
+  // A diferença é só que o VENDEDOR já criou algum leilão.
+  const podeComprarEVender = isComprador || isVendedor;
 
-  // Editar/excluir: admin pode tudo; vendedor só nos leilões que ele mesmo criou.
+  // Qualquer usuário logado pode criar leilão (criar é o que faz o COMPRADOR virar VENDEDOR).
+  const podeCriarLeilao = isAdmin || podeComprarEVender;
+
+  // Editar/excluir: admin pode tudo; os demais só nos leilões que eles mesmos criaram.
   // useCallback pra função ser estável e poder entrar em deps de useEffect sem causar loop.
   const podeGerenciarLeilao = useCallback(
     (leilao) => {
       if (!usuario || !leilao) return false;
       if (isAdmin) return true;
-      return isVendedor && leilao.vendedorId === usuario.id;
+      return leilao.vendedorId === usuario.id;
     },
-    [usuario, isAdmin, isVendedor]
+    [usuario, isAdmin]
   );
 
   // Excluir tem uma regra a mais: o leilão precisa estar ENCERRADO ou CANCELADO.
@@ -112,14 +129,16 @@ export function AuthProvider({ children }) {
     [podeGerenciarLeilao]
   );
 
-  // Dar lance: só COMPRADOR, e só em leilão que ainda aceita lances.
+  // Dar lance: COMPRADOR ou VENDEDOR, só em leilão que ainda aceita lances
+  // e nunca no próprio leilão.
   // (O back-end revalida tudo isso e ainda checa valor mínimo/incremento.)
   const podeDarLance = useCallback(
     (leilao) => {
-      if (!usuario || !leilao || !isComprador) return false;
+      if (!usuario || !leilao || !podeComprarEVender) return false;
+      if (leilao.vendedorId === usuario.id) return false;
       return leilaoAceitaLances(leilao);
     },
-    [usuario, isComprador]
+    [usuario, podeComprarEVender]
   );
 
   // Visitante não logado vendo um leilão aberto: mostra "Entre para dar lance" no lugar do botão.
@@ -134,6 +153,7 @@ export function AuthProvider({ children }) {
     carregando,
     login,
     cadastrar,
+    recarregarPerfis,
     logout,
     temPerfil,
     isAdmin,

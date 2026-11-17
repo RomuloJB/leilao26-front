@@ -29,9 +29,10 @@ export default function App() {
           <Route path="/leiloes/:id" element={<LeilaoDetalhes />} />
 
           {/* Rotas protegidas: só acessíveis após login */}
-          {/* Criar/editar leilão: só VENDEDOR ou ADMIN (a checagem de "é o dono" fica dentro do NovoLeilao) */}
-          <Route path="/leiloes/novo" element={<ProtectedRoute perfilExigido={["VENDEDOR", "ADMIN"]}><NovoLeilao /></ProtectedRoute>} />
-          <Route path="/leiloes/:id/editar" element={<ProtectedRoute perfilExigido={["VENDEDOR", "ADMIN"]}><NovoLeilao /></ProtectedRoute>} />
+          {/* Criar/editar leilão: qualquer usuário logado (COMPRADOR e VENDEDOR têm os mesmos direitos).
+              A checagem de "é o dono" na edição fica dentro do NovoLeilao. */}
+          <Route path="/leiloes/novo" element={<ProtectedRoute perfilExigido={["COMPRADOR", "VENDEDOR", "ADMIN"]}><NovoLeilao /></ProtectedRoute>} />
+          <Route path="/leiloes/:id/editar" element={<ProtectedRoute perfilExigido={["COMPRADOR", "VENDEDOR", "ADMIN"]}><NovoLeilao /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute> {/* <Admin /> */} <div>Área administrativa</div> </ProtectedRoute>}/>
           <Route path="/recuperar-senha" element={<RecuperarSenha />} />
           <Route path="/alterar-senha" element={<AlterarSenha />} />

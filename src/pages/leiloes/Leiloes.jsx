@@ -8,6 +8,9 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Lance from "../../components/lance/Lance";
 import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
+import Paginacao from "../../components/paginacao/Paginacao";
+
+const ITENS_POR_PAGINA = 9;
 
 export default function Leiloes() {
     const { podeCriarLeilao, podeGerenciarLeilao, podeExcluirLeilao, podeDarLance, precisaEntrarParaDarLance } = useAuth();
@@ -17,6 +20,7 @@ export default function Leiloes() {
     const [erro, setErro] = useState("");
     const { categoriaId } = useParams();
     const [categoria, setCategoria] = useState(null);
+    const [pagina, setPagina] = useState(1);
 
     useEffect(() => {
     setCarregando(true);
@@ -27,6 +31,7 @@ export default function Leiloes() {
     }, []);
 
     useEffect(() => {
+        setPagina(1); // trocou de categoria -> volta pra primeira página
         if (!categoriaId) { setCategoria(null); return; }
         categoriaService.buscarPorId(categoriaId)
             .then((res) => setCategoria(res.data))
@@ -46,7 +51,19 @@ export default function Leiloes() {
         );
     });
 }, [busca, leiloes, categoriaId]);
-    
+
+    // Paginação client-side: fatia a lista já filtrada em blocos de 9.
+    // Math.min garante que, se a última página ficar vazia (ex.: após excluir um leilão),
+    // a tela mostre a nova última página em vez de uma página em branco.
+    const totalPaginas = Math.max(1, Math.ceil(leiloesFiltrados.length / ITENS_POR_PAGINA));
+    const paginaAtual = Math.min(pagina, totalPaginas);
+    const inicioPagina = (paginaAtual - 1) * ITENS_POR_PAGINA;
+    const leiloesDaPagina = leiloesFiltrados.slice(inicioPagina, inicioPagina + ITENS_POR_PAGINA);
+
+    const mudarPagina = (novaPagina) => {
+        setPagina(novaPagina);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
     const handleDelete = (id, titulo) => {
         const confirmar = window.confirm(
@@ -120,7 +137,10 @@ export default function Leiloes() {
                             type="text"
                             placeholder="Buscar por título, descrição ou status..."
                             value={busca}
-                            onChange={(event) => setBusca(event.target.value)}
+                            onChange={(event) => {
+                                setBusca(event.target.value);
+                                setPagina(1); // nova busca -> volta pra primeira página
+                            }}
                         />
                     </div>
                 </section>
@@ -170,10 +190,12 @@ export default function Leiloes() {
                             <div className="resultado-busca">
                                 {leiloesFiltrados.length} leilão(ões)
                                 encontrado(s)
+                                {totalPaginas > 1 &&
+                                    ` · mostrando ${inicioPagina + 1}–${inicioPagina + leiloesDaPagina.length}`}
                             </div>
 
                             <section className="leiloes-grid">
-                                {leiloesFiltrados.map((leilao) => (
+                                {leiloesDaPagina.map((leilao) => (
                                     <article
                                         className="leilao-card"
                                         key={leilao.id}
@@ -304,6 +326,12 @@ export default function Leiloes() {
                                     </article>
                                 ))}
                             </section>
+
+                            <Paginacao
+                                paginaAtual={paginaAtual}
+                                totalPaginas={totalPaginas}
+                                onMudarPagina={mudarPagina}
+                            />
                         </>
                     )}
             </main>

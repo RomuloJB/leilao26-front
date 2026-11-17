@@ -3,25 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './Cadastro.css';
 
-const PERFIS = [
-  {
-    valor: 'COMPRADOR',
-    titulo: 'Comprador',
-    descricao: 'Quero dar lances e arrematar animais.',
-  },
-  {
-    valor: 'VENDEDOR',
-    titulo: 'Vendedor',
-    descricao: 'Quero anunciar animais para leilão.',
-  },
-];
-
+// O perfil não é escolhido aqui: o back-end cadastra todo mundo como COMPRADOR
+// e troca para VENDEDOR quando a pessoa cria o primeiro leilão.
 export default function Cadastro() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
-  const [tipoPerfil, setTipoPerfil] = useState('');
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
 
@@ -32,11 +20,6 @@ export default function Cadastro() {
     evento.preventDefault();
     setErro('');
 
-    if (!tipoPerfil) {
-      setErro('Selecione se você é comprador ou vendedor.');
-      return;
-    }
-
     if (senha !== confirmarSenha) {
       setErro('As senhas não coincidem.');
       return;
@@ -45,7 +28,7 @@ export default function Cadastro() {
     setCarregando(true);
 
     try {
-      await cadastrar({ username, email, senha, tipoPerfil });
+      await cadastrar({ username, email, senha });
       navigate('/');
     } catch (err) {
       const status = err.response?.status;
@@ -125,27 +108,6 @@ export default function Cadastro() {
           disabled={carregando}
           required
         />
-
-        <span className="cadastro-label">Quero me cadastrar como</span>
-        <div className="cadastro-perfil-grupo" role="radiogroup" aria-label="Tipo de perfil">
-          {PERFIS.map((perfil) => (
-            <button
-              key={perfil.valor}
-              type="button"
-              role="radio"
-              aria-checked={tipoPerfil === perfil.valor}
-              className={
-                'cadastro-perfil-opcao' +
-                (tipoPerfil === perfil.valor ? ' cadastro-perfil-opcao-ativa' : '')
-              }
-              onClick={() => setTipoPerfil(perfil.valor)}
-              disabled={carregando}
-            >
-              <span className="cadastro-perfil-titulo">{perfil.titulo}</span>
-              <span className="cadastro-perfil-descricao">{perfil.descricao}</span>
-            </button>
-          ))}
-        </div>
 
         {erro && (
           <div className="cadastro-erro" role="alert">
