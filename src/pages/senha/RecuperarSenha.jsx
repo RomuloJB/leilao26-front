@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { recuperarSenha } from '../../services/authService';
+import ErroCampo from '../../components/form/ErroCampo';
+import useValidacao from '../../hooks/useValidacao';
+import { validarEmail } from '../../utils/validacoes';
 import '../login/Login.css';
+
+const validarRecuperacao = (v) => ({ email: validarEmail(v.email) });
 
 export default function RecuperarSenha() {
   const [email, setEmail] = useState('');
@@ -10,13 +15,18 @@ export default function RecuperarSenha() {
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
 
+  const { erroDo, tocar, propsCampo, validarTudo } = useValidacao({ email }, validarRecuperacao);
+
   async function handleSubmit(evento) {
     evento.preventDefault();
     setErro('');
+
+    if (!validarTudo()) return;
+
     setCarregando(true);
 
     try {
-      await recuperarSenha(email);
+      await recuperarSenha(email.trim());
       setEnviado(true);
     } catch (err) {
       const status = err.response?.status;
@@ -39,7 +49,7 @@ export default function RecuperarSenha() {
           <p className="login-subtitle">
             Se <strong>{email}</strong> estiver cadastrado, você vai receber um código para redefinir a senha.
           </p>
-          <Link to={`/alterar-senha?email=${encodeURIComponent(email)}`} className="login-botao login-botao-link">
+          <Link to={`/alterar-senha?email=${encodeURIComponent(email.trim())}`} className="login-botao login-botao-link">
             Já tenho o código
           </Link>
           <p className="login-cadastro">
@@ -59,14 +69,18 @@ export default function RecuperarSenha() {
         <label className="login-label" htmlFor="email">E-mail</label>
         <input
           id="email"
-          className="login-input"
           type="email"
           value={email}
-          onChange={(evento) => setEmail(evento.target.value)}
+          onChange={(evento) => {
+            setEmail(evento.target.value);
+            tocar('email');
+          }}
           autoComplete="email"
           disabled={carregando}
           required
+          {...propsCampo('email', 'login-input')}
         />
+        <ErroCampo campo="email" mensagem={erroDo('email')} />
 
         {erro && <div className="login-erro" role="alert">{erro}</div>}
 

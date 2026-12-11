@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import ErroCampo from '../../components/form/ErroCampo';
+import useValidacao from '../../hooks/useValidacao';
+import { validarUsername, validarEmail, validarNovaSenha, validarConfirmacaoSenha } from '../../utils/validacoes';
 import './Cadastro.css';
+
+const validarCadastro = (v) => ({
+  username: validarUsername(v.username),
+  email: validarEmail(v.email),
+  senha: validarNovaSenha(v.senha),
+  confirmarSenha: validarConfirmacaoSenha(v.senha, v.confirmarSenha),
+});
 
 // O perfil não é escolhido aqui: o back-end cadastra todo mundo como COMPRADOR
 // e troca para VENDEDOR quando a pessoa cria o primeiro leilão.
@@ -16,19 +26,27 @@ export default function Cadastro() {
   const { cadastrar } = useAuth();
   const navigate = useNavigate();
 
+  const { erroDo, tocar, propsCampo, validarTudo } = useValidacao(
+    { username, email, senha, confirmarSenha },
+    validarCadastro
+  );
+
+  // Atualiza o valor e marca o campo como tocado, pra mostrar o erro enquanto digita
+  const alterar = (campo, setter) => (evento) => {
+    setter(evento.target.value);
+    tocar(campo);
+  };
+
   async function handleSubmit(evento) {
     evento.preventDefault();
     setErro('');
 
-    if (senha !== confirmarSenha) {
-      setErro('As senhas não coincidem.');
-      return;
-    }
+    if (!validarTudo()) return;
 
     setCarregando(true);
 
     try {
-      await cadastrar({ username, email, senha });
+      await cadastrar({ username: username.trim(), email: email.trim(), senha });
       navigate('/');
     } catch (err) {
       const status = err.response?.status;
@@ -58,56 +76,60 @@ export default function Cadastro() {
         </label>
         <input
           id="username"
-          className="cadastro-input"
           type="text"
           value={username}
-          onChange={(evento) => setUsername(evento.target.value)}
+          onChange={alterar('username', setUsername)}
           autoComplete="username"
           disabled={carregando}
           required
+          {...propsCampo('username', 'cadastro-input')}
         />
+        <ErroCampo campo="username" mensagem={erroDo('username')} />
 
         <label className="cadastro-label" htmlFor="email">
           E-mail
         </label>
         <input
           id="email"
-          className="cadastro-input"
           type="email"
           value={email}
-          onChange={(evento) => setEmail(evento.target.value)}
+          onChange={alterar('email', setEmail)}
           autoComplete="email"
           disabled={carregando}
           required
+          {...propsCampo('email', 'cadastro-input')}
         />
+        <ErroCampo campo="email" mensagem={erroDo('email')} />
 
         <label className="cadastro-label" htmlFor="senha">
           Senha
         </label>
         <input
           id="senha"
-          className="cadastro-input"
           type="password"
           value={senha}
-          onChange={(evento) => setSenha(evento.target.value)}
+          onChange={alterar('senha', setSenha)}
           autoComplete="new-password"
           disabled={carregando}
           required
+          {...propsCampo('senha', 'cadastro-input')}
         />
+        <ErroCampo campo="senha" mensagem={erroDo('senha')} />
 
         <label className="cadastro-label" htmlFor="confirmarSenha">
           Confirmar senha
         </label>
         <input
           id="confirmarSenha"
-          className="cadastro-input"
           type="password"
           value={confirmarSenha}
-          onChange={(evento) => setConfirmarSenha(evento.target.value)}
+          onChange={alterar('confirmarSenha', setConfirmarSenha)}
           autoComplete="new-password"
           disabled={carregando}
           required
+          {...propsCampo('confirmarSenha', 'cadastro-input')}
         />
+        <ErroCampo campo="confirmarSenha" mensagem={erroDo('confirmarSenha')} />
 
         {erro && (
           <div className="cadastro-erro" role="alert">

@@ -10,7 +10,7 @@ import Lance from "../../components/lance/Lance";
 import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
 import Paginacao from "../../components/paginacao/Paginacao";
 
-const ITENS_POR_PAGINA = 9;
+const ITENS_POR_PAGINA = 6;
 
 export default function Leiloes() {
     const { podeCriarLeilao, podeGerenciarLeilao, podeExcluirLeilao, podeDarLance, precisaEntrarParaDarLance } = useAuth();

@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { alterarSenha } from '../../services/authService';
+import ErroCampo from '../../components/form/ErroCampo';
+import useValidacao from '../../hooks/useValidacao';
+import { validarEmail, validarCodigo, validarNovaSenha, validarConfirmacaoSenha } from '../../utils/validacoes';
 import '../login/Login.css';
+
+const validarAlteracao = (v) => ({
+  email: validarEmail(v.email),
+  codigo: validarCodigo(v.codigo),
+  novaSenha: validarNovaSenha(v.novaSenha),
+  confirmarSenha: validarConfirmacaoSenha(v.novaSenha, v.confirmarSenha),
+});
 
 export default function AlterarSenha() {
   const [searchParams] = useSearchParams();
@@ -13,19 +23,26 @@ export default function AlterarSenha() {
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
 
+  const { erroDo, tocar, propsCampo, validarTudo } = useValidacao(
+    { email, codigo, novaSenha, confirmarSenha },
+    validarAlteracao
+  );
+
+  const alterar = (campo, setter) => (evento) => {
+    setter(evento.target.value);
+    tocar(campo);
+  };
+
   async function handleSubmit(evento) {
     evento.preventDefault();
     setErro('');
 
-    if (novaSenha !== confirmarSenha) {
-      setErro('As senhas não coincidem.');
-      return;
-    }
+    if (!validarTudo()) return;
 
     setCarregando(true);
 
     try {
-      await alterarSenha({ email, codigo, novaSenha });
+      await alterarSenha({ email: email.trim(), codigo, novaSenha });
       alert('Senha alterada com sucesso! Faça login com a nova senha.');
       navigate('/login');
     } catch (err) {
@@ -50,52 +67,59 @@ export default function AlterarSenha() {
         <label className="login-label" htmlFor="email">E-mail</label>
         <input
           id="email"
-          className="login-input"
           type="email"
           value={email}
-          onChange={(evento) => setEmail(evento.target.value)}
+          onChange={alterar('email', setEmail)}
           autoComplete="email"
           disabled={carregando}
           required
+          {...propsCampo('email', 'login-input')}
         />
+        <ErroCampo campo="email" mensagem={erroDo('email')} />
 
         <label className="login-label" htmlFor="codigo">Código</label>
         <input
           id="codigo"
-          className="login-input"
           type="text"
           inputMode="numeric"
           maxLength={6}
           value={codigo}
-          onChange={(evento) => setCodigo(evento.target.value)}
+          onChange={(evento) => {
+            setCodigo(evento.target.value.replace(/\D/g, '')); // aceita só dígitos
+            tocar('codigo');
+          }}
           autoComplete="one-time-code"
           disabled={carregando}
           required
+          {...propsCampo('codigo', 'login-input')}
         />
+        <ErroCampo campo="codigo" mensagem={erroDo('codigo')} />
 
         <label className="login-label" htmlFor="novaSenha">Nova senha</label>
         <input
           id="novaSenha"
-          className="login-input"
           type="password"
           value={novaSenha}
-          onChange={(evento) => setNovaSenha(evento.target.value)}
+          onChange={alterar('novaSenha', setNovaSenha)}
           autoComplete="new-password"
           disabled={carregando}
           required
+          {...propsCampo('novaSenha', 'login-input')}
         />
+        <ErroCampo campo="novaSenha" mensagem={erroDo('novaSenha')} />
 
         <label className="login-label" htmlFor="confirmarSenha">Confirmar senha</label>
         <input
           id="confirmarSenha"
-          className="login-input"
           type="password"
           value={confirmarSenha}
-          onChange={(evento) => setConfirmarSenha(evento.target.value)}
+          onChange={alterar('confirmarSenha', setConfirmarSenha)}
           autoComplete="new-password"
           disabled={carregando}
           required
+          {...propsCampo('confirmarSenha', 'login-input')}
         />
+        <ErroCampo campo="confirmarSenha" mensagem={erroDo('confirmarSenha')} />
 
         {erro && <div className="login-erro" role="alert">{erro}</div>}
 
