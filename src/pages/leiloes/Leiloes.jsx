@@ -4,7 +4,7 @@ import categoriaService from "../../services/categoriaService";
 import "./Leiloes.css";
 import { API_BASE_URL } from "../../api/axiosInstance";
 import { formatarData, formatarValor } from "../../utils/format";
-import { statusParaExibir } from "../../utils/leilao";
+import { compararLeiloes, statusParaExibir } from "../../utils/leilao";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Lance from "../../components/lance/Lance";
@@ -49,9 +49,9 @@ export default function Leiloes() {
         return (
             leilao.titulo?.toLowerCase().includes(termo) ||
             leilao.descricao?.toLowerCase().includes(termo) ||
-            leilao.status?.toLowerCase().includes(termo)
+            statusParaExibir(leilao).toLowerCase().includes(termo)
         );
-    });
+    }).sort(compararLeiloes);
 }, [busca, leiloes, categoriaId]);
 
     const totalPaginas = Math.max(1, Math.ceil(leiloesFiltrados.length / ITENS_POR_PAGINA));

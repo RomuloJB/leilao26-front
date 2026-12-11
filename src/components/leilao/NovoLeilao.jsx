@@ -74,6 +74,8 @@ export default function NovoLeilao() {
     const destinoCancelar = modoEdicao ? `/leiloes/${id}` : "/leiloes/gado";
     const { podeGerenciarLeilao, recarregarPerfis, isAdmin } = useAuth();
     const [statusOriginal, setStatusOriginal] = useState("ABERTO");
+    const [possuiLances, setPossuiLances] = useState(false);
+    const [fimOriginal, setFimOriginal] = useState("");
 
     const [categorias, setCategorias] = useState([]);
     const [carregandoCategorias, setCarregandoCategorias] = useState(true);
@@ -137,6 +139,8 @@ export default function NovoLeilao() {
                     categoriaId: leilao.categoriaId ?? "",
                 });
                 setStatusOriginal(leilao.status || "ABERTO");
+                setPossuiLances((leilao.totalLances || 0) > 0);
+                setFimOriginal(leilao.dataHoraFim?.slice(0, 16) || "");
                 setImagensExistentes(leilao.imagens || []);
             })
             .catch((error) => {
@@ -164,6 +168,12 @@ export default function NovoLeilao() {
             .then(() => setImagensExistentes((atuais) => atuais.filter((img) => img.id !== imagemId)))
             .catch(() => alert("Não foi possível excluir a imagem."));
     };
+
+    const vaiReabrir = modoEdicao
+        && statusOriginal === "ENCERRADO"
+        && form.status === "ENCERRADO"
+        && form.dataHoraFim !== fimOriginal
+        && new Date(form.dataHoraFim) > new Date();
 
     const paraPayload = () => ({
         titulo: form.titulo,
@@ -336,19 +346,30 @@ export default function NovoLeilao() {
                                 <ErroCampo campo="dataHoraFim" mensagem={erroDo("dataHoraFim")} />
                             </div>
                         </div>
+                        {vaiReabrir && (
+                            <p className="form-aviso">
+                                O novo encerramento está no futuro: ao salvar, o leilão será reaberto.
+                            </p>
+                        )}
                     </section>
 
                     <section className="form-secao">
                         <h2>Valores</h2>
+                        {possuiLances && (
+                            <p className="form-aviso">
+                                Este leilão já recebeu lances: o lance mínimo e o incremento não podem mais ser alterados.
+                                As datas continuam editáveis, por exemplo para prorrogar o encerramento.
+                            </p>
+                        )}
                         <div className="form-grid">
                             <div className="form-grupo">
                                 <label htmlFor="lanceMinimo">Lance mínimo *</label>
-                                <InputMoeda id="lanceMinimo" name="lanceMinimo" value={form.lanceMinimo} onChange={handleChange} {...propsCampo("lanceMinimo")} />
+                                <InputMoeda id="lanceMinimo" name="lanceMinimo" value={form.lanceMinimo} onChange={handleChange} disabled={possuiLances} {...propsCampo("lanceMinimo")} />
                                 <ErroCampo campo="lanceMinimo" mensagem={erroDo("lanceMinimo")} />
                             </div>
                             <div className="form-grupo">
                                 <label htmlFor="valorIncremento">Incremento mínimo *</label>
-                                <InputMoeda id="valorIncremento" name="valorIncremento" value={form.valorIncremento} onChange={handleChange} {...propsCampo("valorIncremento")} />
+                                <InputMoeda id="valorIncremento" name="valorIncremento" value={form.valorIncremento} onChange={handleChange} disabled={possuiLances} {...propsCampo("valorIncremento")} />
                                 <ErroCampo campo="valorIncremento" mensagem={erroDo("valorIncremento")} />
                             </div>
                         </div>
