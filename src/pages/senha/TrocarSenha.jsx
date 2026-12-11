@@ -1,9 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import pessoaService from '../../services/pessoaService';
+import ErroCampo from '../../components/form/ErroCampo';
+import useValidacao from '../../hooks/useValidacao';
+import { obrigatorio, validarNovaSenha, validarConfirmacaoSenha } from '../../utils/validacoes';
 import '../login/Login.css';
 
-// Troca de senha com o usuário já logado (diferente do AlterarSenha, que usa o código enviado por e-mail)
+const validarTroca = (v) => ({
+  senhaAtual: obrigatorio(v.senhaAtual, 'Informe a senha atual.'),
+  novaSenha:
+    validarNovaSenha(v.novaSenha) ||
+    (v.senhaAtual && v.novaSenha === v.senhaAtual ? 'A nova senha deve ser diferente da atual.' : null),
+  confirmarSenha: validarConfirmacaoSenha(v.novaSenha, v.confirmarSenha),
+});
+
 export default function TrocarSenha() {
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
@@ -12,14 +22,21 @@ export default function TrocarSenha() {
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
 
+  const { erroDo, tocar, propsCampo, validarTudo } = useValidacao(
+    { senhaAtual, novaSenha, confirmarSenha },
+    validarTroca
+  );
+
+  const alterar = (campo, setter) => (evento) => {
+    setter(evento.target.value);
+    tocar(campo);
+  };
+
   async function handleSubmit(evento) {
     evento.preventDefault();
     setErro('');
 
-    if (novaSenha !== confirmarSenha) {
-      setErro('As senhas não coincidem.');
-      return;
-    }
+    if (!validarTudo()) return;
 
     setCarregando(true);
 
@@ -51,38 +68,41 @@ export default function TrocarSenha() {
         <label className="login-label" htmlFor="senhaAtual">Senha atual</label>
         <input
           id="senhaAtual"
-          className="login-input"
           type="password"
           value={senhaAtual}
-          onChange={(evento) => setSenhaAtual(evento.target.value)}
+          onChange={alterar('senhaAtual', setSenhaAtual)}
           autoComplete="current-password"
           disabled={carregando}
           required
+          {...propsCampo('senhaAtual', 'login-input')}
         />
+        <ErroCampo campo="senhaAtual" mensagem={erroDo('senhaAtual')} />
 
         <label className="login-label" htmlFor="novaSenha">Nova senha</label>
         <input
           id="novaSenha"
-          className="login-input"
           type="password"
           value={novaSenha}
-          onChange={(evento) => setNovaSenha(evento.target.value)}
+          onChange={alterar('novaSenha', setNovaSenha)}
           autoComplete="new-password"
           disabled={carregando}
           required
+          {...propsCampo('novaSenha', 'login-input')}
         />
+        <ErroCampo campo="novaSenha" mensagem={erroDo('novaSenha')} />
 
         <label className="login-label" htmlFor="confirmarSenha">Confirmar nova senha</label>
         <input
           id="confirmarSenha"
-          className="login-input"
           type="password"
           value={confirmarSenha}
-          onChange={(evento) => setConfirmarSenha(evento.target.value)}
+          onChange={alterar('confirmarSenha', setConfirmarSenha)}
           autoComplete="new-password"
           disabled={carregando}
           required
+          {...propsCampo('confirmarSenha', 'login-input')}
         />
+        <ErroCampo campo="confirmarSenha" mensagem={erroDo('confirmarSenha')} />
 
         {erro && <div className="login-erro" role="alert">{erro}</div>}
 

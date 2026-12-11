@@ -1,8 +1,6 @@
 import React from "react";
 import "./Paginacao.css";
 
-// Gera a lista de botões: sempre mostra a primeira, a última e as vizinhas da atual.
-// Ex.: total 10, atual 5 -> [1, "...", 4, 5, 6, "...", 10]
 function gerarPaginas(paginaAtual, totalPaginas) {
     if (totalPaginas <= 7) {
         return Array.from({ length: totalPaginas }, (_, i) => i + 1);
@@ -20,8 +18,6 @@ function gerarPaginas(paginaAtual, totalPaginas) {
     return paginas;
 }
 
-// Uso:
-//   <Paginacao paginaAtual={pagina} totalPaginas={total} onMudarPagina={setPagina} />
 export default function Paginacao({ paginaAtual, totalPaginas, onMudarPagina }) {
     if (totalPaginas <= 1) return null;
 

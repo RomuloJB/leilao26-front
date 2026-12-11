@@ -2,19 +2,17 @@ import api from '../api/axiosInstance';
 
 export async function login(username, senha) {
   const response = await api.post('/auth/login', { username, senha });
-  return response.data; // { token, id, username }
+  return response.data;
 }
 
-// O perfil não é enviado: o back-end cadastra sempre como COMPRADOR.
 export async function cadastrar({ username, email, senha }) {
   const response = await api.post('/auth/registrar', { username, email, senha });
-  return response.data; // { token, id, username, roles }
+  return response.data;
 }
 
-// Dados e perfis atuais de quem está logado (o perfil muda ao criar um leilão).
 export async function buscarUsuarioLogado() {
   const response = await api.get('/auth/me');
-  return response.data; // { id, username, roles }
+  return response.data;
 }
 
 export async function recuperarSenha(email) {

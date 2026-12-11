@@ -4,13 +4,14 @@ import categoriaService from "../../services/categoriaService";
 import "./Leiloes.css";
 import { API_BASE_URL } from "../../api/axiosInstance";
 import { formatarData, formatarValor } from "../../utils/format";
-import { Link, useParams } from "react-router-dom";
+import { compararLeiloes, statusParaExibir } from "../../utils/leilao";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Lance from "../../components/lance/Lance";
 import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
 import Paginacao from "../../components/paginacao/Paginacao";
 
-const ITENS_POR_PAGINA = 9;
+const ITENS_POR_PAGINA = 6;
 
 export default function Leiloes() {
     const { podeCriarLeilao, podeGerenciarLeilao, podeExcluirLeilao, podeDarLance, precisaEntrarParaDarLance } = useAuth();
@@ -19,6 +20,7 @@ export default function Leiloes() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
     const { categoriaId } = useParams();
+    const location = useLocation();
     const [categoria, setCategoria] = useState(null);
     const [pagina, setPagina] = useState(1);
 
@@ -31,7 +33,7 @@ export default function Leiloes() {
     }, []);
 
     useEffect(() => {
-        setPagina(1); // trocou de categoria -> volta pra primeira página
+        setPagina(1);
         if (!categoriaId) { setCategoria(null); return; }
         categoriaService.buscarPorId(categoriaId)
             .then((res) => setCategoria(res.data))
@@ -47,14 +49,11 @@ export default function Leiloes() {
         return (
             leilao.titulo?.toLowerCase().includes(termo) ||
             leilao.descricao?.toLowerCase().includes(termo) ||
-            leilao.status?.toLowerCase().includes(termo)
+            statusParaExibir(leilao).toLowerCase().includes(termo)
         );
-    });
+    }).sort(compararLeiloes);
 }, [busca, leiloes, categoriaId]);
 
-    // Paginação client-side: fatia a lista já filtrada em blocos de 9.
-    // Math.min garante que, se a última página ficar vazia (ex.: após excluir um leilão),
-    // a tela mostre a nova última página em vez de uma página em branco.
     const totalPaginas = Math.max(1, Math.ceil(leiloesFiltrados.length / ITENS_POR_PAGINA));
     const paginaAtual = Math.min(pagina, totalPaginas);
     const inicioPagina = (paginaAtual - 1) * ITENS_POR_PAGINA;
@@ -139,7 +138,7 @@ export default function Leiloes() {
                             value={busca}
                             onChange={(event) => {
                                 setBusca(event.target.value);
-                                setPagina(1); // nova busca -> volta pra primeira página
+                                setPagina(1);
                             }}
                         />
                     </div>
@@ -211,11 +210,9 @@ export default function Leiloes() {
                                             )}
 
                                             <span
-                                                className={`status ${String(
-                                                    leilao.status || ""
-                                                ).toLowerCase()}`}
+                                                className={`status ${statusParaExibir(leilao).toLowerCase()}`}
                                             >
-                                                {leilao.status || "SEM STATUS"}
+                                                {statusParaExibir(leilao)}
                                             </span>
                                         </div>
 
@@ -288,6 +285,7 @@ export default function Leiloes() {
                                             <div className="leilao-acoes">
                                                 <Link
                                                     to={`/leiloes/${leilao.id}`}
+                                                    state={{ voltarPara: location.pathname }}
                                                     className="botao-detalhes"
                                                 >
                                                     Ver detalhes

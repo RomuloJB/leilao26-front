@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const API_BASE_URL = 'http://localhost:8080';
+export const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const api = axios.create({ baseURL: API_BASE_URL });
 
 api.interceptors.request.use((config) => {
@@ -16,13 +16,6 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
     console.log(JSON.stringify(error), status)
-    // if (status === 401 || status === 403) {
-    //   localStorage.removeItem('token');
-    //   localStorage.removeItem('usuario');
-    //   if (window.location.pathname !== '/login') {
-    //     window.location.href = '/login';
-    //   }
-    // }
     return Promise.reject(error);
   }
 );

@@ -5,7 +5,11 @@ class PessoaService extends BaseService {
         super('/pessoa');
     }
 
-    // troca a senha do usuário logado (o token identifica quem é)
+    buscar(termo = '') {
+        const filtro = termo.trim() ? `?termo=${encodeURIComponent(termo.trim())}` : '';
+        return this.get(`/buscar${filtro}`);
+    }
+
     trocarSenha({ senhaAtual, novaSenha }) {
         return this.put('/trocar-senha', { senhaAtual, novaSenha });
     }

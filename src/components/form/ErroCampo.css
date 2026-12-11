@@ -1,0 +1,27 @@
+input.campo-invalido,
+select.campo-invalido,
+textarea.campo-invalido,
+.form-grupo .campo-invalido {
+    border-color: #d64545;
+}
+
+input.campo-invalido:focus,
+select.campo-invalido:focus,
+textarea.campo-invalido:focus,
+.form-grupo .campo-invalido:focus {
+    border-color: #d64545;
+    box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.15);
+}
+
+.campo-erro {
+    display: block;
+    color: #b3261e;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.login-input + .campo-erro,
+.cadastro-input + .campo-erro {
+    margin-top: -14px;
+    margin-bottom: 14px;
+}

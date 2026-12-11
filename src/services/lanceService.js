@@ -12,6 +12,10 @@ class LanceService extends BaseService {
     buscarPorLeilao(leilaoId) {
         return this.get(`/buscar/leilao/${leilaoId}`);
     }
+
+    buscarRecentesPorLeilao(leilaoId) {
+        return this.get(`/buscar/leilao/${leilaoId}/recentes`);
+    }
 }
 
 const lanceService = new LanceService();

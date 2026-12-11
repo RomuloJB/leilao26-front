@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import ErroCampo from '../../components/form/ErroCampo';
+import useValidacao from '../../hooks/useValidacao';
+import { obrigatorio } from '../../utils/validacoes';
 import './Login.css';
+
+const validarLogin = (v) => ({
+  username: obrigatorio(v.username, 'Informe o usuário ou e-mail.'),
+  senha: obrigatorio(v.senha, 'Informe a senha.'),
+});
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -13,14 +21,23 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const { erroDo, tocar, propsCampo, validarTudo } = useValidacao({ username, senha }, validarLogin);
+
+  const alterar = (campo, setter) => (evento) => {
+    setter(evento.target.value);
+    tocar(campo);
+  };
+
   async function handleSubmit(evento) {
     evento.preventDefault();
     setErro('');
+
+    if (!validarTudo()) return;
+
     setCarregando(true);
 
     try {
-      await login(username, senha);
-      // volta pra página de onde veio (ex.: o leilão em que ia dar lance)
+      await login(username.trim(), senha);
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
       const status = err.response?.status;
@@ -45,28 +62,30 @@ export default function Login() {
         </label>
         <input
           id="username"
-          className="login-input"
           type="text"
           value={username}
-          onChange={(evento) => setUsername(evento.target.value)}
+          onChange={alterar('username', setUsername)}
           autoComplete="username"
           disabled={carregando}
           required
+          {...propsCampo('username', 'login-input')}
         />
+        <ErroCampo campo="username" mensagem={erroDo('username')} />
 
         <label className="login-label" htmlFor="senha">
           Senha
         </label>
         <input
           id="senha"
-          className="login-input"
           type="password"
           value={senha}
-          onChange={(evento) => setSenha(evento.target.value)}
+          onChange={alterar('senha', setSenha)}
           autoComplete="current-password"
           disabled={carregando}
           required
+          {...propsCampo('senha', 'login-input')}
         />
+        <ErroCampo campo="senha" mensagem={erroDo('senha')} />
 
         {erro && (
           <div className="login-erro" role="alert">
@@ -85,8 +104,6 @@ export default function Login() {
         <p className="login-cadastro">
           <Link to="/recuperar-senha">Esqueci minha senha</Link>
         </p>
-
-        
       </form>
     </div>
   );
