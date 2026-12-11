@@ -123,6 +123,8 @@
 }
 
 .leilao-card {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     background: white;
     border: 1px solid #e1e6e0;
@@ -184,7 +186,14 @@
 }
 
 .leilao-card-conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     padding: 20px;
+}
+
+.leilao-card-conteudo .leilao-acoes {
+    margin-top: auto;
 }
 
 .leilao-card h2 {

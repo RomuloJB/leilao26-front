@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import leilaoService from "../../services/leilaoService";
 import "./Leiloes.css";
 import "./LeilaoDetalhes.css";
 import { useAuth } from "../../context/AuthContext";
 import { API_BASE_URL } from "../../api/axiosInstance";
 import { formatarData, formatarValor } from "../../utils/format";
+import { leilaoAgendado, statusParaExibir } from "../../utils/leilao";
 import Lance from "../../components/lance/Lance";
 import ListaLances from "../../components/lance/ListaLances";
 import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
@@ -16,6 +17,8 @@ const ERRO_FALHA = "falha";
 export default function LeilaoDetalhes() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
+    const voltarPara = location.state?.voltarPara || "/leiloes/gado";
 
     const [leilao, setLeilao] = useState(null);
     const [carregando, setCarregando] = useState(true);
@@ -80,7 +83,7 @@ export default function LeilaoDetalhes() {
         if (!confirmar) return;
 
         leilaoService.excluir(id)
-            .then(() => navigate("/leiloes/gado"))
+            .then(() => navigate(voltarPara))
             .catch((error) => {
                 console.error("Erro ao excluir leilão:", error);
                 if (error.response?.status === 403) alert("Você não tem permissão para excluir este leilão.");
@@ -100,7 +103,7 @@ export default function LeilaoDetalhes() {
     const cabecalhoPagina = (
         <header className="leiloes-header">
             <Link to="/" className="leiloes-logo">FarmAuction</Link>
-            <Link to="/leiloes/gado" className="botao-voltar">← Voltar para leilões</Link>
+            <Link to={voltarPara} className="botao-voltar">← Voltar para leilões</Link>
         </header>
     );
 
@@ -126,7 +129,7 @@ export default function LeilaoDetalhes() {
                 <div className="estado-vazio-icone" aria-hidden="true">🔍</div>
                 <h1>Leilão não encontrado</h1>
                 <p>O leilão que você procura não existe ou foi removido.</p>
-                <Link to="/leiloes/gado" className="botao-criar">Ver leilões disponíveis</Link>
+                <Link to={voltarPara} className="botao-criar">Ver leilões disponíveis</Link>
             </section>
         );
     }
@@ -163,8 +166,8 @@ export default function LeilaoDetalhes() {
                         ) : (
                             <span aria-hidden="true">🐄</span>
                         )}
-                        <span className={`status ${String(leilao.status || "").toLowerCase()}`}>
-                            {leilao.status || "SEM STATUS"}
+                        <span className={`status ${statusParaExibir(leilao).toLowerCase()}`}>
+                            {statusParaExibir(leilao)}
                         </span>
                     </div>
 
@@ -225,7 +228,7 @@ export default function LeilaoDetalhes() {
 
                     {podeEditar && (
                         <div className="leilao-acoes">
-                            <Link to={`/leiloes/${id}/editar`} className="botao-detalhes">Editar leilão</Link>
+                            <Link to={`/leiloes/${id}/editar`} state={{ voltarPara }} className="botao-detalhes">Editar leilão</Link>
                             <button
                                 className="botao-excluir"
                                 disabled={!podeExcluir}
@@ -254,6 +257,12 @@ export default function LeilaoDetalhes() {
                                 </strong>
                             </div>
                         </div>
+
+                        {leilaoAgendado(leilao) && (
+                            <p className="leilao-aviso-lance">
+                                Os lances abrem em {formatarData(leilao.dataHoraInicio)}.
+                            </p>
+                        )}
 
                         {podeDarLance(leilao) && (
                             <div className="leilao-acoes">

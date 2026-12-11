@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { API_BASE_URL } from "../../api/axiosInstance";
 import categoriaService from "../../services/categoriaService";
 import leilaoService from "../../services/leilaoService";
@@ -69,6 +69,9 @@ export default function NovoLeilao() {
     const { id } = useParams();
     const modoEdicao = Boolean(id);
     const navigate = useNavigate();
+    const location = useLocation();
+    const voltarPara = location.state?.voltarPara;
+    const destinoCancelar = modoEdicao ? `/leiloes/${id}` : "/leiloes/gado";
     const { podeGerenciarLeilao, recarregarPerfis, isAdmin } = useAuth();
     const [statusOriginal, setStatusOriginal] = useState("ABERTO");
 
@@ -220,7 +223,7 @@ export default function NovoLeilao() {
             }
 
             alert(modoEdicao ? "Leilão atualizado com sucesso!" : "Leilão criado com sucesso!");
-            navigate(`/leiloes/${leilaoId}`);
+            navigate(`/leiloes/${leilaoId}`, { state: { voltarPara } });
         } catch (error) {
             console.error("Erro ao salvar leilão:", error);
 
@@ -244,7 +247,7 @@ export default function NovoLeilao() {
             <div className="novo-leilao-page">
                 <header className="novo-leilao-header">
                     <Link to="/" className="novo-leilao-logo">FarmAuction</Link>
-                    <Link to="/leiloes/gado" className="novo-leilao-voltar">← Voltar para leilões</Link>
+                    <Link to={voltarPara || "/leiloes/gado"} className="novo-leilao-voltar">← Voltar para leilões</Link>
                 </header>
                 <main className="novo-leilao-container">
                     <p>Carregando dados do leilão...</p>
@@ -257,7 +260,7 @@ export default function NovoLeilao() {
         <div className="novo-leilao-page">
             <header className="novo-leilao-header">
                 <Link to="/" className="novo-leilao-logo">FarmAuction</Link>
-                <Link to="/leiloes/gado" className="novo-leilao-voltar">← Voltar para leilões</Link>
+                <Link to={voltarPara || "/leiloes/gado"} className="novo-leilao-voltar">← Voltar para leilões</Link>
             </header>
 
             <main className="novo-leilao-container">
@@ -385,7 +388,7 @@ export default function NovoLeilao() {
                     </section>
 
                     <div className="form-acoes">
-                        <Link to="/leiloes/gado" className="botao-cancelar">Cancelar</Link>
+                        <Link to={destinoCancelar} state={{ voltarPara }} className="botao-cancelar">Cancelar</Link>
                         <button type="submit" className="botao-salvar" disabled={salvando || carregandoCategorias}>
                             {salvando
                                 ? (modoEdicao ? "Salvando alterações..." : "Criando leilão...")

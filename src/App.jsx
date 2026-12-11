@@ -1,5 +1,5 @@
 import './App.css';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider} from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/login/Login.jsx';
@@ -22,7 +22,7 @@ const somenteAdmin = (pagina) => <ProtectedRoute perfilExigido="ADMIN">{pagina}<
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -48,6 +48,6 @@ export default function App() {
           <Route path="/admin/categorias" element={somenteAdmin(<AdminCategorias />)} />
         </Routes>
       </AuthProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

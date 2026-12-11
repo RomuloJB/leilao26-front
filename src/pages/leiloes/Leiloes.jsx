@@ -4,7 +4,8 @@ import categoriaService from "../../services/categoriaService";
 import "./Leiloes.css";
 import { API_BASE_URL } from "../../api/axiosInstance";
 import { formatarData, formatarValor } from "../../utils/format";
-import { Link, useParams } from "react-router-dom";
+import { statusParaExibir } from "../../utils/leilao";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Lance from "../../components/lance/Lance";
 import EntrarParaDarLance from "../../components/lance/EntrarParaDarLance";
@@ -19,6 +20,7 @@ export default function Leiloes() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
     const { categoriaId } = useParams();
+    const location = useLocation();
     const [categoria, setCategoria] = useState(null);
     const [pagina, setPagina] = useState(1);
 
@@ -208,11 +210,9 @@ export default function Leiloes() {
                                             )}
 
                                             <span
-                                                className={`status ${String(
-                                                    leilao.status || ""
-                                                ).toLowerCase()}`}
+                                                className={`status ${statusParaExibir(leilao).toLowerCase()}`}
                                             >
-                                                {leilao.status || "SEM STATUS"}
+                                                {statusParaExibir(leilao)}
                                             </span>
                                         </div>
 
@@ -285,6 +285,7 @@ export default function Leiloes() {
                                             <div className="leilao-acoes">
                                                 <Link
                                                     to={`/leiloes/${leilao.id}`}
+                                                    state={{ voltarPara: location.pathname }}
                                                     className="botao-detalhes"
                                                 >
                                                     Ver detalhes
