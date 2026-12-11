@@ -259,6 +259,12 @@
     color: #a33d3d;
 }
 
+.lista-lances-resumo {
+    margin: -4px 0 12px;
+    color: #7a847c;
+    font-size: 0.85rem;
+}
+
 @media (max-width: 480px) {
     .lance-modal-resumo {
         grid-template-columns: 1fr;

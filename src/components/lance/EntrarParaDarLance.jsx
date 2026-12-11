@@ -7,7 +7,7 @@ export default function EntrarParaDarLance() {
 
     return (
         <Link to="/login" state={{ from: location.pathname }} className="botao-lance">
-            Entre para dar lance
+            Entrar para dar lance
         </Link>
     );
 }
