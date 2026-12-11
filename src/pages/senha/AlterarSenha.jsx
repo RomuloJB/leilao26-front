@@ -85,7 +85,7 @@ export default function AlterarSenha() {
           maxLength={6}
           value={codigo}
           onChange={(evento) => {
-            setCodigo(evento.target.value.replace(/\D/g, '')); // aceita só dígitos
+            setCodigo(evento.target.value.replace(/\D/g, ''));
             tocar('codigo');
           }}
           autoComplete="one-time-code"

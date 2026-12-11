@@ -7,7 +7,6 @@ import { obrigatorio, validarNovaSenha, validarConfirmacaoSenha } from '../../ut
 import '../login/Login.css';
 
 const validarTroca = (v) => ({
-  // senha atual: só obrigatória (pode ser de antes das regras de senha existirem)
   senhaAtual: obrigatorio(v.senhaAtual, 'Informe a senha atual.'),
   novaSenha:
     validarNovaSenha(v.novaSenha) ||
@@ -15,7 +14,6 @@ const validarTroca = (v) => ({
   confirmarSenha: validarConfirmacaoSenha(v.novaSenha, v.confirmarSenha),
 });
 
-// Troca de senha com o usuário já logado (diferente do AlterarSenha, que usa o código enviado por e-mail)
 export default function TrocarSenha() {
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');

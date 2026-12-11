@@ -6,8 +6,6 @@ import useValidacao from '../../hooks/useValidacao';
 import { obrigatorio } from '../../utils/validacoes';
 import './Login.css';
 
-// No login só checamos se os campos foram preenchidos: regras de formato/tamanho
-// poderiam barrar contas antigas criadas antes dessas regras existirem.
 const validarLogin = (v) => ({
   username: obrigatorio(v.username, 'Informe o usuário ou e-mail.'),
   senha: obrigatorio(v.senha, 'Informe a senha.'),
@@ -40,7 +38,6 @@ export default function Login() {
 
     try {
       await login(username.trim(), senha);
-      // volta pra página de onde veio (ex.: o leilão em que ia dar lance)
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
       const status = err.response?.status;

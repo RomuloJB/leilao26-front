@@ -1,9 +1,6 @@
-// Regras de validação reaproveitadas pelos formulários.
-// Cada função recebe o valor e devolve a mensagem de erro, ou null se estiver tudo certo.
-
 export const SENHA_MIN = 6;
-export const TEXTO_MAX = 255; // colunas varchar(255) do banco (padrão do Hibernate)
-export const IMAGEM_MAX_MB = 1; // limite padrão de upload do Spring (spring.servlet.multipart.max-file-size)
+export const TEXTO_MAX = 255;
+export const IMAGEM_MAX_MB = 1;
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REGEX_USERNAME = /^[a-zA-Z0-9._-]+$/;
@@ -65,7 +62,6 @@ export function validarImagens(arquivos) {
     return null;
 }
 
-// Remove as chaves sem erro: { titulo: null, descricao: "..." } -> { descricao: "..." }
 export function limparErros(erros) {
     return Object.fromEntries(Object.entries(erros).filter(([, mensagem]) => mensagem));
 }

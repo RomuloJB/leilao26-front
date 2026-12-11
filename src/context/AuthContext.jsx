@@ -23,7 +23,6 @@ function leilaoAceitaLances(leilao) {
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
-  // enquanto "carregando" é true, ainda não sabemos se existe uma sessão salva no localStorage. Usado pra não "piscar" a tela de login em reloads.
   const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -42,7 +41,6 @@ export function AuthProvider({ children }) {
     setCarregando(false);
   }, []);
 
-  // verifica a cada 1min se o token venceu enquanto a aba está aberta
     useEffect(() => {
     const intervalo = setInterval(() => {
       const token = localStorage.getItem('token');
@@ -66,14 +64,11 @@ export function AuthProvider({ children }) {
     salvarSessao(dados);
   }
 
-  // o back-end já devolve um token no cadastro (igual ao login), então o usuário fica autenticado automaticamente assim que se cadastra.
   async function cadastrar(dadosCadastro) {
     const dados = await cadastrarService(dadosCadastro);
     salvarSessao(dados);
   }
 
-  // Busca os perfis atuais no back-end. Usado depois de criar um leilão,
-  // quando o perfil COMPRADOR passa a ser VENDEDOR. O token continua o mesmo.
   async function recarregarPerfis() {
     const dados = await buscarUsuarioLogado();
     const usuarioLogado = { id: dados.id, username: dados.username, roles: dados.roles || [] };
@@ -87,10 +82,6 @@ export function AuthProvider({ children }) {
     setUsuario(null);
   }
 
-  // ---- Permissões ----
-  // Regras centralizadas aqui pra não espalhar "usuario?.roles?.includes(...)" pelas páginas.
-  // Espelham o que o back-end valida em LeilaoController.verificarPermissao.
-
   const temPerfil = useCallback(
     (tipoPerfil) => usuario?.roles?.includes(tipoPerfil) ?? false,
     [usuario]
@@ -100,15 +91,10 @@ export function AuthProvider({ children }) {
   const isVendedor = temPerfil('VENDEDOR');
   const isComprador = temPerfil('COMPRADOR');
 
-  // COMPRADOR e VENDEDOR têm os mesmos direitos: os dois compram e vendem.
-  // A diferença é só que o VENDEDOR já criou algum leilão.
   const podeComprarEVender = isComprador || isVendedor;
 
-  // Qualquer usuário logado pode criar leilão (criar é o que faz o COMPRADOR virar VENDEDOR).
   const podeCriarLeilao = isAdmin || podeComprarEVender;
 
-  // Editar/excluir: admin pode tudo; os demais só nos leilões que eles mesmos criaram.
-  // useCallback pra função ser estável e poder entrar em deps de useEffect sem causar loop.
   const podeGerenciarLeilao = useCallback(
     (leilao) => {
       if (!usuario || !leilao) return false;
@@ -118,9 +104,6 @@ export function AuthProvider({ children }) {
     [usuario, isAdmin]
   );
 
-  // Excluir tem uma regra a mais: o leilão precisa estar ENCERRADO ou CANCELADO.
-  // Vale pro admin também — leilão aberto tem que ser cancelado/encerrado antes.
-  // (O back-end revalida em LeilaoService.excluirLeilao.)
   const podeExcluirLeilao = useCallback(
     (leilao) => {
       if (!podeGerenciarLeilao(leilao)) return false;
@@ -129,9 +112,6 @@ export function AuthProvider({ children }) {
     [podeGerenciarLeilao]
   );
 
-  // Dar lance: COMPRADOR ou VENDEDOR, só em leilão que ainda aceita lances
-  // e nunca no próprio leilão.
-  // (O back-end revalida tudo isso e ainda checa valor mínimo/incremento.)
   const podeDarLance = useCallback(
     (leilao) => {
       if (!usuario || !leilao || !podeComprarEVender) return false;
@@ -141,7 +121,6 @@ export function AuthProvider({ children }) {
     [usuario, podeComprarEVender]
   );
 
-  // Visitante não logado vendo um leilão aberto: mostra "Entre para dar lance" no lugar do botão.
   const precisaEntrarParaDarLance = useCallback(
     (leilao) => !usuario && !!leilao && leilaoAceitaLances(leilao),
     [usuario]

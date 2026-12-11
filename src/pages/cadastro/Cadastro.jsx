@@ -13,8 +13,6 @@ const validarCadastro = (v) => ({
   confirmarSenha: validarConfirmacaoSenha(v.senha, v.confirmarSenha),
 });
 
-// O perfil não é escolhido aqui: o back-end cadastra todo mundo como COMPRADOR
-// e troca para VENDEDOR quando a pessoa cria o primeiro leilão.
 export default function Cadastro() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -31,7 +29,6 @@ export default function Cadastro() {
     validarCadastro
   );
 
-  // Atualiza o valor e marca o campo como tocado, pra mostrar o erro enquanto digita
   const alterar = (campo, setter) => (evento) => {
     setter(evento.target.value);
     tocar(campo);

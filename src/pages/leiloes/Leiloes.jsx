@@ -31,7 +31,7 @@ export default function Leiloes() {
     }, []);
 
     useEffect(() => {
-        setPagina(1); // trocou de categoria -> volta pra primeira página
+        setPagina(1);
         if (!categoriaId) { setCategoria(null); return; }
         categoriaService.buscarPorId(categoriaId)
             .then((res) => setCategoria(res.data))
@@ -52,9 +52,6 @@ export default function Leiloes() {
     });
 }, [busca, leiloes, categoriaId]);
 
-    // Paginação client-side: fatia a lista já filtrada em blocos de 9.
-    // Math.min garante que, se a última página ficar vazia (ex.: após excluir um leilão),
-    // a tela mostre a nova última página em vez de uma página em branco.
     const totalPaginas = Math.max(1, Math.ceil(leiloesFiltrados.length / ITENS_POR_PAGINA));
     const paginaAtual = Math.min(pagina, totalPaginas);
     const inicioPagina = (paginaAtual - 1) * ITENS_POR_PAGINA;
@@ -139,7 +136,7 @@ export default function Leiloes() {
                             value={busca}
                             onChange={(event) => {
                                 setBusca(event.target.value);
-                                setPagina(1); // nova busca -> volta pra primeira página
+                                setPagina(1);
                             }}
                         />
                     </div>

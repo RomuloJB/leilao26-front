@@ -11,7 +11,6 @@ import useValidacao from "../../hooks/useValidacao";
 import { obrigatorio, validarTamanho, validarImagens, TEXTO_MAX } from "../../utils/validacoes";
 import "./NovoLeilao.css";
 
-// Tolerância pra não acusar "data no passado" quando o usuário escolhe o minuto atual
 const TOLERANCIA_MS = 60 * 1000;
 
 function validarValor(valor, rotulo) {
@@ -20,10 +19,8 @@ function validarValor(valor, rotulo) {
     return null;
 }
 
-// A ordem das chaves define qual campo recebe o foco primeiro no submit (segue a ordem da tela)
 function validarLeilao(v, modoEdicao) {
     let erroInicio = obrigatorio(v.dataHoraInicio, "Informe a data e hora de início.");
-    // Só no cadastro: na edição, leilões já em andamento têm início no passado
     if (!erroInicio && !modoEdicao && new Date(v.dataHoraInicio) < new Date(Date.now() - TOLERANCIA_MS)) {
         erroInicio = "A data de início não pode estar no passado.";
     }
@@ -130,7 +127,7 @@ export default function NovoLeilao() {
     const handleChange = (event) => {
         const { name, value } = event.target;
         setForm((formAnterior) => ({ ...formAnterior, [name]: value }));
-        tocar(name); // mostra o erro do campo já enquanto digita
+        tocar(name);
     };
 
     const handleNovasImagens = (event) => {
@@ -156,7 +153,6 @@ export default function NovoLeilao() {
         observacao: form.observacao,
         valorIncremento: Number(form.valorIncremento),
         lanceMinimo: Number(form.lanceMinimo),
-        // O back recebe um LeilaoRequestDTO, que espera só o id da categoria
         categoriaId: Number(form.categoriaId),
     });
 
@@ -180,7 +176,6 @@ export default function NovoLeilao() {
 
         setErro("");
 
-        // Mostra o erro de todos os campos e foca o primeiro inválido
         if (!validarTudo()) return;
 
         setSalvando(true);
@@ -194,9 +189,6 @@ export default function NovoLeilao() {
                 const resultado = await leilaoService.criar(paraPayload());
                 leilaoId = resultado.data.id;
 
-                // Criar leilão troca o perfil de COMPRADOR para VENDEDOR no back-end;
-                // atualiza a sessão local pra refletir isso. Se falhar, o leilão já
-                // foi criado e o perfil se corrige no próximo login.
                 try {
                     await recarregarPerfis();
                 } catch (error) {
@@ -297,7 +289,6 @@ export default function NovoLeilao() {
 
                             <div className="form-grupo">
                                 <label htmlFor="status">Status</label>
-                                {/* Os valores precisam ser os do enum StatusLeilao do back-end */}
                                 <select id="status" name="status" value={form.status} onChange={handleChange}>
                                     <option value="ABERTO">Aberto</option>
                                     <option value="EM_ANALISE">Em análise</option>

@@ -16,13 +16,6 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
     console.log(JSON.stringify(error), status)
-    // if (status === 401 || status === 403) {
-    //   localStorage.removeItem('token');
-    //   localStorage.removeItem('usuario');
-    //   if (window.location.pathname !== '/login') {
-    //     window.location.href = '/login';
-    //   }
-    // }
     return Promise.reject(error);
   }
 );

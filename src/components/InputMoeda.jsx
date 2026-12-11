@@ -3,9 +3,6 @@ import { formatarValor } from "../utils/format";
 
 const MAX_DIGITOS = 15;
 
-// Input com máscara "R$ 1.000,00". Os dígitos digitados são tratados como centavos.
-// `value` é um número (ou "" quando vazio) e onChange recebe { target: { name, value } }
-// com value numérico, pra funcionar com o handleChange padrão dos formulários.
 export default function InputMoeda({ name, value, onChange, ...props }) {
     const exibido = value === "" || value == null ? "" : formatarValor(value);
 
