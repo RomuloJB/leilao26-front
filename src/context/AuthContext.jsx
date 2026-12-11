@@ -18,7 +18,11 @@ function tokenExpirado(token) {
 }
 
 function leilaoAceitaLances(leilao) {
-  return leilao.status !== 'ENCERRADO' && leilao.status !== 'CANCELADO';
+  if (leilao.status !== 'ABERTO') return false;
+  const agora = new Date();
+  if (leilao.dataHoraInicio && new Date(leilao.dataHoraInicio) > agora) return false;
+  if (leilao.dataHoraFim && new Date(leilao.dataHoraFim) <= agora) return false;
+  return true;
 }
 
 export function AuthProvider({ children }) {

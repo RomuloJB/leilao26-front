@@ -13,6 +13,23 @@ import "./NovoLeilao.css";
 
 const TOLERANCIA_MS = 60 * 1000;
 
+const STATUS_LEILAO = [
+    { valor: "ABERTO", rotulo: "Aberto" },
+    { valor: "EM_ANALISE", rotulo: "Em análise" },
+    { valor: "ENCERRADO", rotulo: "Encerrado" },
+    { valor: "CANCELADO", rotulo: "Cancelado" },
+];
+const STATUS_EM_ANDAMENTO = ["ABERTO", "EM_ANALISE"];
+const STATUS_FINALIZADOS = ["ENCERRADO", "CANCELADO"];
+
+function opcoesDeStatus(statusAtual, admin) {
+    if (admin) return STATUS_LEILAO;
+    return STATUS_LEILAO.filter((opcao) =>
+        opcao.valor === statusAtual ||
+        (STATUS_EM_ANDAMENTO.includes(statusAtual) && STATUS_FINALIZADOS.includes(opcao.valor))
+    );
+}
+
 function validarValor(valor, rotulo) {
     if (valor === "" || valor == null) return `Informe o ${rotulo}.`;
     if (Number(valor) <= 0) return `O ${rotulo} deve ser maior que zero.`;
@@ -52,7 +69,8 @@ export default function NovoLeilao() {
     const { id } = useParams();
     const modoEdicao = Boolean(id);
     const navigate = useNavigate();
-    const { podeGerenciarLeilao, recarregarPerfis } = useAuth();
+    const { podeGerenciarLeilao, recarregarPerfis, isAdmin } = useAuth();
+    const [statusOriginal, setStatusOriginal] = useState("ABERTO");
 
     const [categorias, setCategorias] = useState([]);
     const [carregandoCategorias, setCarregandoCategorias] = useState(true);
@@ -115,6 +133,7 @@ export default function NovoLeilao() {
                     lanceMinimo: leilao.lanceMinimo ?? "",
                     categoriaId: leilao.categoriaId ?? "",
                 });
+                setStatusOriginal(leilao.status || "ABERTO");
                 setImagensExistentes(leilao.imagens || []);
             })
             .catch((error) => {
@@ -149,7 +168,7 @@ export default function NovoLeilao() {
         descricaoDetalhada: form.descricaoDetalhada,
         dataHoraInicio: form.dataHoraInicio,
         dataHoraFim: form.dataHoraFim,
-        status: form.status,
+        ...(modoEdicao ? { status: form.status } : {}),
         observacao: form.observacao,
         valorIncremento: Number(form.valorIncremento),
         lanceMinimo: Number(form.lanceMinimo),
@@ -287,15 +306,16 @@ export default function NovoLeilao() {
                                 <ErroCampo campo="categoriaId" mensagem={erroDo("categoriaId")} />
                             </div>
 
-                            <div className="form-grupo">
-                                <label htmlFor="status">Status</label>
-                                <select id="status" name="status" value={form.status} onChange={handleChange}>
-                                    <option value="ABERTO">Aberto</option>
-                                    <option value="EM_ANALISE">Em análise</option>
-                                    <option value="ENCERRADO">Encerrado</option>
-                                    <option value="CANCELADO">Cancelado</option>
-                                </select>
-                            </div>
+                            {modoEdicao && (
+                                <div className="form-grupo">
+                                    <label htmlFor="status">Status</label>
+                                    <select id="status" name="status" value={form.status} onChange={handleChange}>
+                                        {opcoesDeStatus(statusOriginal, isAdmin).map((opcao) => (
+                                            <option key={opcao.valor} value={opcao.valor}>{opcao.rotulo}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
                         </div>
                     </section>
 
